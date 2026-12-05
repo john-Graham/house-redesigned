@@ -1,0 +1,5 @@
+*.xcodeproj
+field-tests/Config/Info.plist
+DerivedData/
+.DS_Store
+xcuserdata/
