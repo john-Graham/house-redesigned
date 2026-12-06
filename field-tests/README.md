@@ -33,9 +33,10 @@ Without XcodeGen: create a new iOS App project in Xcode (SwiftUI, iOS 17), delet
 Before you start, tape-measure a few things and write them down: two or three wall lengths per room, each doorway's width, and the overall width of the house if you can.
 
 1. Tap **Start a scan** and scan the first room. Apple's own on-screen coaching tells you when to slow down or move closer.
-2. Tap **Finish room**. Name the room (the app suggests one from what it found).
-3. Keep the app open, carry the phone through the doorway, and tap **Scan next room**. Start each new room at the doorway you came through, so both rooms see it.
-4. After the last room, tap **Finish house**.
+2. While scanning, say the room's name out loud, for example "this is the kitchen" or "upstairs hallway". A caption shows what was heard. The first time, allow Microphone and Speech Recognition.
+3. Tap **Finish room**. The name you said is filled in; change it if it's wrong. If nothing was heard, the app suggests a name from what it found.
+4. Keep the app open, carry the phone through the doorway, and tap **Scan next room**. Start each new room at the doorway you came through, so both rooms see it.
+5. After the last room, tap **Finish house**.
 
 The results screen shows:
 
@@ -70,6 +71,7 @@ Saved on the phone and visible in the Files app under **On My iPhone › House T
 - Curved walls are drawn as straight lines.
 - Objects are listed with a first furniture-or-fixed guess, ready for Test 4, but nothing is removed yet.
 - One floor only. Stacking floors is Test 2.
+- Voice naming understands English and keeps a transcript of what was said in each room. It does not save the audio itself.
 
 ## If the build fails
 

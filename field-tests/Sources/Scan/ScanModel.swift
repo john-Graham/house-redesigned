@@ -23,7 +23,10 @@ final class ScanModel: ObservableObject {
     /// The room being scanned or waiting to be named. Drawn on the live plan.
     @Published var liveRoom: RoomRecord?
     @Published var pendingName: String = ""
+    /// Listens for the room's name while scanning.
+    let voice = VoiceListener()
 
+    private var pendingSpoken = ""
     private var captures: [CapturedRoom] = []
     private var pendingCapture: CapturedRoom?
     private weak var controller: RoomScanViewController?
@@ -40,7 +43,12 @@ final class ScanModel: ObservableObject {
             self?.liveUpdate(room)
         }
         controller.onFailure = { [weak self] message in
+            _ = self?.voice.endRoom()
             self?.phase = .failed(message)
+        }
+        // The first room starts scanning as soon as the camera view appears.
+        Task { @MainActor [weak self] in
+            self?.voice.beginRoom()
         }
     }
 
@@ -61,12 +69,14 @@ final class ScanModel: ObservableObject {
     /// Throws away the room just captured (or the failed one) and scans it again.
     func rescanRoom() {
         pendingCapture = nil
+        pendingSpoken = ""
         startScanning()
     }
 
     /// Ends the run. Returns nil if there was nothing to save.
     func finishHouse() async -> RunRecord? {
         keepPendingRoom()
+        voice.stop()
         controller?.endSession()
         guard !captures.isEmpty else { return nil }
         phase = .merging
@@ -74,6 +84,7 @@ final class ScanModel: ObservableObject {
     }
 
     func cancel() {
+        voice.stop()
         controller?.endSession()
     }
 
@@ -82,13 +93,18 @@ final class ScanModel: ObservableObject {
     private func startScanning() {
         liveRoom = nil
         phase = .scanning
+        voice.beginRoom()
         controller?.startRoom()
     }
 
     private func roomCaptured(_ room: CapturedRoom) {
         pendingCapture = room
         liveRoom = RoomRecord(name: "", order: rooms.count, room: room)
-        pendingName = uniqueName(RoomNamer.suggestName(for: room, number: roomNumber))
+        // A name said aloud wins; otherwise guess from what was found in the room.
+        pendingSpoken = voice.endRoom()
+        let suggestion = SpokenRoomName.name(from: pendingSpoken)
+            ?? RoomNamer.suggestName(for: room, number: roomNumber)
+        pendingName = uniqueName(suggestion)
         phase = .naming
     }
 
@@ -100,9 +116,12 @@ final class ScanModel: ObservableObject {
     private func keepPendingRoom() {
         guard let capture = pendingCapture else { return }
         let name = uniqueName(pendingName)
+        var record = RoomRecord(name: name, order: rooms.count, room: capture)
+        record.spokenNotes = pendingSpoken.isEmpty ? nil : pendingSpoken
         captures.append(capture)
-        rooms.append(RoomRecord(name: name, order: rooms.count, room: capture))
+        rooms.append(record)
         pendingCapture = nil
+        pendingSpoken = ""
         liveRoom = nil
     }
 

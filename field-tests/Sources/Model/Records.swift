@@ -96,6 +96,8 @@ struct RoomRecord: Codable, Equatable, Identifiable {
     var order: Int
     var surfaces: [SurfaceRecord]
     var objects: [ObjectRecord]
+    /// What was said aloud while scanning this room. Missing in runs saved before voice naming.
+    var spokenNotes: String? = nil
 
     func count(of kind: SurfaceRecord.Kind) -> Int {
         surfaces.filter { $0.kind == kind }.count

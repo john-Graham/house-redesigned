@@ -20,6 +20,8 @@ targets:
       properties:
         CFBundleDisplayName: House Tests
         NSCameraUsageDescription: The camera and LiDAR scanner are used to scan rooms.
+        NSMicrophoneUsageDescription: The microphone listens for room names you say while scanning.
+        NSSpeechRecognitionUsageDescription: Speech recognition turns the room names you say into text.
         UILaunchScreen: {}
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true

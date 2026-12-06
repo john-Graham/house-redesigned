@@ -127,6 +127,7 @@ struct ScanScreen: View {
         switch model.phase {
         case .scanning:
             VStack(spacing: 8) {
+                VoiceCaption(voice: model.voice)
                 if model.roomNumber > 1 {
                     Text("Start at the doorway you came through, so both rooms see it.")
                         .font(.footnote)
@@ -173,6 +174,12 @@ struct ScanScreen: View {
             TextField("Room name", text: $model.pendingName)
                 .textFieldStyle(.roundedBorder)
                 .submitLabel(.done)
+            if !model.voice.transcript.isEmpty {
+                Label("Heard: “\(model.voice.transcript)”", systemImage: "mic")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
             if let room = model.liveRoom {
                 Text("\(room.count(of: .wall)) walls · \(room.count(of: .door) + room.count(of: .opening)) doorways · \(room.count(of: .window)) windows · \(room.objects.count) objects")
                     .font(.footnote)
@@ -246,5 +253,33 @@ struct ScanScreen: View {
             let run = await model.finishHouse()
             onClose(run)
         }
+    }
+}
+
+/// Shows what the microphone is picking up while a room is scanned.
+struct VoiceCaption: View {
+    @ObservedObject var voice: VoiceListener
+
+    var body: some View {
+        if let text = captionText {
+            Label(text, systemImage: voice.isListening ? "mic.fill" : "mic.slash")
+                .font(.footnote)
+                .foregroundStyle(.white)
+                .lineLimit(2)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Color.black.opacity(0.55), in: Capsule())
+        }
+    }
+
+    private var captionText: String? {
+        if let problem = voice.problem {
+            return problem
+        }
+        guard voice.isListening || !voice.transcript.isEmpty else { return nil }
+        if let name = SpokenRoomName.name(from: voice.transcript) {
+            return "Room name heard: \(name)"
+        }
+        return "Say the room's name, like “this is the kitchen”"
     }
 }

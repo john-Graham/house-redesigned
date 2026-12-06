@@ -124,6 +124,12 @@ struct ResultsView: View {
                 }
             }
 
+            if let spoken = room.spokenNotes, !spoken.isEmpty {
+                Label("Said while scanning: “\(spoken)”", systemImage: "mic")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+
             if !room.objects.isEmpty {
                 DisclosureGroup("\(room.objects.count) objects found") {
                     ForEach(room.objects) { object in
